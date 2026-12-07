@@ -2,7 +2,7 @@ author = "=TSS= Brainslush";
 onLoadName = "=TSS= Co8+ QRF Bird Down";
 onLoadmission = "";
 onLoadIntro = "=TSS= Brainslush";
-overviewText = "v02 DC HC1"; // + weitere Infos
+overviewText = "v04 DC HC1"; // + weitere Infos
 
 //DC: Daily Combat
 //EV: Event

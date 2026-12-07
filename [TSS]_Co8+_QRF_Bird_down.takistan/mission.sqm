@@ -16,18 +16,18 @@ class EditorData
 	};
 	class LayerIndexProvider
 	{
-		nextID=182;
+		nextID=190;
 	};
 	class Camera
 	{
-		pos[]={8362.9629,324.16742,5053.2114};
-		dir[]={0.014401257,-0.65895438,0.75204647};
-		up[]={0.012616292,0.75218236,0.65883428};
-		aside[]={0.99981803,-2.1100277e-10,-0.019145945};
+		pos[]={8557.3154,287.73474,5026.6792};
+		dir[]={0.74838185,-0.50076306,0.43505645};
+		up[]={0.43293732,0.86557251,0.25167841};
+		aside[]={0.50260484,5.8398291e-07,-0.86458182};
 	};
 };
 binarizationWanted=0;
-sourceName="[TSS]_Co8+_QRF_Bird_down_v02";
+sourceName="[TSS]_Co8+_QRF_Bird_down";
 addons[]=
 {
 	"CFP_O_ALQAEDA",
@@ -17463,6 +17463,23 @@ class Mission
 			{
 			};
 			id=759;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="groupID";
+					expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="Ra (Mortar)";
+						};
+					};
+				};
+				nAttributes=1;
+			};
 		};
 		class Item162
 		{
