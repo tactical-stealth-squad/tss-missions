@@ -1,0 +1,54 @@
+# Gives the TSS site's verdict on the missions a push or pull request changes, using the same
+# parser as the site (ghcr.io/brainslush/tss-cli, built from github.com/brainslush/tss-page).
+# A red check means the site will not read that mission; the message says why.
+name: Mission check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check the changed missions
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = pull_request ]; then base=$BASE; else base=$BEFORE; fi
+          folders=()
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            # First push of a branch (or history rewritten): nothing to compare with.
+            echo "No earlier commit to compare with: checking every mission."
+          else
+            declare -A seen=()
+            while IFS= read -r -d '' path; do
+              top=${path%%/*}
+              [ "$top" = "$path" ] && continue # a file at the root
+              case $top in .*) continue ;; esac
+              [ -d "$top" ] || continue # removed
+              [ -n "${seen[$top]:-}" ] && continue
+              seen[$top]=1
+              folders+=("$top")
+            done < <(git diff -z --name-only "$base" HEAD)
+            if [ ${#folders[@]} -eq 0 ]; then
+              echo "::notice::No mission folder changed; nothing to check."
+              exit 0
+            fi
+          fi
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$PWD:/repo:ro" \
+            -e GITHUB_ACTIONS \
+            -e GITHUB_STEP_SUMMARY=/summary.md -v "$GITHUB_STEP_SUMMARY:/summary.md" \
+            ghcr.io/brainslush/tss-cli:latest check --repo /repo "${folders[@]}"
